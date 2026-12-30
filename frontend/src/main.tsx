@@ -3,7 +3,7 @@ import './styles/index.css';
 import * as React from 'react';
 import ReactDOM from 'react-dom/client';
 
-import App from '@/app';
+import App from '@/robotics/app';
 import { reloadOnce } from '@/lib/chunk-reload';
 
 // Vite fires this when a code-split chunk fails to load — almost always a redeploy
