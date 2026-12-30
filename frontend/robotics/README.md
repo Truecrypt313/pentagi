@@ -1,6 +1,6 @@
 # Freigegebene Prüfberichte
 
-Dieser Teil des Forks nutzt bestehende PentAGI-Sitzungen und die Anzeige aus Phase 3.1. Ein zusätzliches Login oder eine zweite Passwortdatenbank entfällt. Die unveränderte Offline-Nutzung über die lokale HTML-Datei bleibt möglich.
+Dieser Teil des Forks nutzt bestehende PentAGI-Sitzungen und die Anzeige aus Phase 3.1. Ein zusätzliches Login oder eine zweite Passwortdatenbank entfällt. Der Fallassistent funktioniert auch in der lokalen HTML-Datei.
 
 ## Betriebsarten
 
@@ -9,6 +9,7 @@ Dieser Teil des Forks nutzt bestehende PentAGI-Sitzungen und die Anzeige aus Pha
 | Lokale HTML-Datei | Beispiele und manuell gewählte JSON-Dateien | Lokale Dateien des Betriebssystemkontos |
 | /robotics/ beim Lesedienst | Leere Anwendungshülle bis zur Sitzungsprüfung | Keine Beispieldaten, kein Import, keine Verwaltungsfunktionen |
 | /robotics/reports | Nur freigegebene Berichtsauszüge des angemeldeten Kontos | Ausschließlich GET mit Sitzungsprüfung bei jeder Abfrage |
+| /robotics/explain | Optionale Themenwahl für eine manuell eingegebene Frage | Nur POST bei aktiviertem Qwen, Prüfung von Sitzung und Freigabe vor und nach der Modellanfrage |
 
 Die serverseitige Grenze gilt für die veröffentlichte Sammlung. Sie kann weder bereits heruntergeladene Kopien zurückholen noch den Zugriff auf frei lesbare lokale Dateien einschränken. Der Server ändert keine Berechtigungen der zugrunde liegenden PentAGI-Instanz.
 
@@ -33,11 +34,26 @@ Node 24 und der [statische Build aus Phase 3.1](../../ROBOTICS.md) sind die Basi
 | REPORT_AUTH_ORIGIN | Nur Lesedienst | Fest konfigurierte, vertrauenswürdige HTTPS-Origin der bestehenden Sitzungsprüfung. Unverschlüsseltes HTTP ist nur für 127.0.0.1 vorgesehen |
 | REPORT_COOKIE | Nur Lesedienst | Tatsächlicher Sitzungs-Cookiename, standardmäßig auth. Bei Mandanten den jeweiligen Präfix berücksichtigen |
 | REPORT_PORT | Nur Lesedienst | Lokaler Port, standardmäßig 8765 |
+| REPORT_QWEN | Nur Lesedienst | Nur der Wert 1 aktiviert die optionale lokale Themenwahl. Standardmäßig ausgeschaltet |
 
 1. Den freizugebenden Lauf und die Zielidentität fachlich bestätigen. Die Verwaltung erhält Schreibrecht für REPORT_DB und Leserecht für PHASE2_DB. Mit `node robotics/access.mjs grant LAUF-ID` die Freigabe erteilen. Dabei entsteht die separate Datenbank. Die Archivdatei darf nicht als Freigabedatei verwendet werden.
 2. Dem Dienstkonto nur Leserecht für die Freigabedatei geben. Keine Rohdaten, Benutzerkennungen für die Verwaltung oder schreibbaren Datenverzeichnisse an den Lesedienst weiterreichen. Mit `node robotics/server.mjs` den Dienst auf Loopback starten. Pro Mandant getrennte Datenbanken und getrennte Dienstkonfigurationen verwenden.
-3. Die bestehende geschützte HTTPS-Einstiegsseite muss ausschließlich den Pfad /robotics/ einschließlich Unterpfaden unverändert zum Lesedienst führen. Das vorhandene Sitzungscookie muss für diesen Pfad gelten. Anmeldung und Abmeldung gehören zur vorhandenen Kontoverwaltung. Es gibt keinen allgemeinen Proxy und keinen alternativen Benutzer-Header. Der Dienst fragt nur /api/v1/info?refresh_cookie=false ab und leitet ausschließlich das konfigurierte Sitzungscookie dorthin. Umleitungen werden abgelehnt. Keine Cookie- oder Berichtsinhalte in Zugriffsprotokollen aufzeichnen.
+3. Die bestehende geschützte HTTPS-Einstiegsseite muss ausschließlich den Pfad /robotics/ einschließlich Unterpfaden unverändert zum Lesedienst führen. Das vorhandene Sitzungscookie muss für diesen Pfad gelten. Anmeldung und Abmeldung gehören zur vorhandenen Kontoverwaltung. Es gibt keinen allgemeinen Proxy und keinen alternativen Benutzer-Header. Für die Sitzungsprüfung fragt der Dienst nur /api/v1/info?refresh_cookie=false ab und leitet ausschließlich das konfigurierte Sitzungscookie dorthin. Umleitungen werden abgelehnt. Keine Cookie- oder Berichtsinhalte in Zugriffsprotokollen aufzeichnen.
 4. Über `node robotics/access.mjs revoke LAUF-ID` die Freigabe des ausgewählten Kontos aufheben. Das wirkt bei der nächsten Anfrage. Die Ansicht aktualisiert sich bei sichtbarem Tab alle 30 Sekunden, außerdem manuell und bei Rückkehr zum Tab. Verborgene Tabs leeren die Ansicht. Bei Ausfall der Sitzungsprüfung werden keine Berichte ausgegeben. Ein Entzug löscht die Berichtskopie nicht. Aufbewahrung, Sicherung und Löschung verantwortet der Betreiber.
+
+## Fallassistent
+
+Im Detaildialog stehen vier Themen zur Wahl. „Bedeutung“ erklärt den Status, „Nachweise“ nennt mögliche Belege, „Nächster Schritt“ schlägt eine Prüfung vor und „Auswirkung“ ordnet den Fall in die Gesamtbewertung ein. Maßgeblich bleibt die Begründung aus dem Bericht über dem Chat. Die Hinweise sind keine Prüfung der Originalbelege. Der Assistent kann weder Entscheidungen noch Freigaben ändern und keine Aufgaben ausführen.
+
+Die Schaltflächen funktionieren immer lokal. Freitext wird standardmäßig anhand von Schlüsselwörtern eingeordnet. Der Browser hält die letzten zehn Fragen und Antworten im Speicher des Dialogs. „Leeren“, Schließen oder ein Fallwechsel verwerfen den Verlauf.
+
+### Optionale Themenwahl mit Qwen
+
+1. Im selben Netzwerkraum wie der Lesedienst muss ein vertrauenswürdiger lokaler Ollama-Dienst mit dem bereits verfügbaren Modell `qwen3.5:9b` laufen. Die feste Adresse lautet `http://127.0.0.1:11434/api/chat`. Der Lesedienst installiert oder lädt keine Modelle herunter.
+2. Mit der übrigen Konfiguration den Lesedienst über `REPORT_QWEN=1 node robotics/server.mjs` starten. Im Dialog die Option für lokales Qwen aktivieren. Sie gilt für weitere Freitextfragen, solange sie in diesem Dialog eingeschaltet bleibt. Keine vertraulichen Angaben eingeben oder einfügen.
+3. Der Browser sendet Lauf-ID, Fall-ID und Frage an den Lesedienst. Dieser prüft die Berechtigung und übergibt nur den Fragetext (maximal 400 Zeichen) zusammen mit einer festen Aufgabenbeschreibung und einem Antwortschema an Ollama. Er gibt keine Berichte, Cookies oder Gesprächsverläufe weiter. Fragetexte auch beim vorgeschalteten Webserver und Modellbetreiber von der Protokollierung ausnehmen.
+
+Qwen wählt höchstens zwei Themen. Die Antwort entsteht im Browser aus festen Hinweisen und den Daten des gewählten Falls. Der Dienst bearbeitet jeweils eine Modellanfrage, wartet bis zu 20 Sekunden und fordert zwei Minuten Vorhaltezeit für das Modell an. Bei Überlastung, Zeitüberschreitung oder ungültiger Modellausgabe greift die regelbasierte Einordnung. Bei verweigertem Zugriff verwirft der Dialog die Antwort und die Ansicht ruft die Freigaben neu ab.
 
 ## Verifikation und Grenzen
 
@@ -49,3 +65,5 @@ pnpm exec tsc -p tsconfig.robotics.json
 Die Tests erzeugen temporäre SQLite-Dateien und einen lokalen Testdienst mit synthetischen Konten. Sie prüfen unter anderem Freigaben, kontenübergreifende Trennung, Ablauf, Widerruf, geänderte Berichtsstände, fehlende Rechte auf Vorgänger sowie den Ausschluss einer gemischten Archivdatei. Die Prüfsummen ersetzen keine Authentifizierung der Quelldaten. Das Archiv und die Freigabeverwaltung müssen vertrauenswürdig sein.
 
 Die bisherige Browserprüfung verwendet nachgebildete Sitzungsantworten. Vor einem realen Einsatz mit zwei dafür vorgesehenen Konten im Zielsystem Cookie-Geltungsbereich, Instanzzuordnung, Login, Kontowechsel, Logout, Sperrung und Widerruf ohne sensible Produktivdaten abnehmen. Insbesondere muss die bestehende Anmeldeseite separat erreichbar bleiben. Dieser Branch ersetzt den ursprünglichen Frontend-Einstieg durch die Berichtssicht und stellt selbst keine Anmeldung bereit.
+
+Die lokale Browserprüfung der optionalen Themenwahl nutzt eine simulierte Ollama-Schnittstelle. Sie prüft die übermittelten Daten, die Verarbeitung zweier Themen, das Verhalten bei ungültiger Antwort und den Sitzungsverlust. Die Qualität der Themenwahl und die Laufzeit mit einem echten Modell müssen auf dem Zielgerät separat geprüft werden.

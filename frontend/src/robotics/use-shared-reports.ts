@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { readReport, type Report } from './report';
 
 export function useSharedReports() {
+    const [assistant, setAssistant] = useState(false);
     const [reports, setReports] = useState<Report[]>([]);
     const [message, setMessage] = useState('Freigaben werden geladen …');
     const [loading, setLoading] = useState(false);
@@ -15,6 +16,7 @@ export function useSharedReports() {
         function forget() {
             request.current?.abort();
             window.clearTimeout(expiry);
+            setAssistant(false);
             setReports([]);
             setMessage('Sitzung erneut prüfen.');
             setLoading(false);
@@ -44,6 +46,7 @@ export function useSharedReports() {
                 const next = data.reports.map((r: unknown) => readReport(JSON.stringify(r)));
                 window.clearTimeout(expiry);
                 expiry = window.setTimeout(forget, Math.min(2147483647, data.expires - Date.now()));
+                setAssistant(data.assistant === true);
                 setReports(next);
                 setMessage(next.length ? '' : 'Für dieses Konto liegen keine freigegebenen Berichte vor.');
             } catch {
@@ -78,5 +81,5 @@ export function useSharedReports() {
         };
     }, [revision]);
 
-    return { reports, message, loading, refresh };
+    return { reports, message, loading, refresh, assistant };
 }

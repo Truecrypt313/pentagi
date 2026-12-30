@@ -1,6 +1,6 @@
 # Robotics Security AI · Phase 3
 
-**Stand nach Phase 3.2 und 3.3** · Die lokale Einzeldatei bleibt verfügbar. Für die optionale Berichtssicht mit bestehender Sitzung sind nun ein Lesedienst, selektive Freigaben und ein Import aus dem Phase-2-Archiv vorhanden. Die Sitzungsanbindung wurde mit nachgebildeten Antworten geprüft. Die Abnahme gegen eine echte PentAGI-Instanz steht aus.
+**Stand nach Phase 3.4** · Der Fallassistent erklärt den ausgewählten Befund und nennt passende Nachweise und Prüfschritte. Die lokale Einzeldatei funktioniert ohne Server und Modell. Der Lesedienst kann zusätzlich eine bestehende Sitzung, einzelne Berichtsfreigaben und optional Qwen zur Themenwahl nutzen. Die Abnahme mit echter PentAGI-Sitzung und lokalem Modell steht aus.
 
 [Bedienung, Integration und Grenzen der Berichtssicht](frontend/robotics/README.md)
 
@@ -8,7 +8,7 @@
 
 Dieser Branch passt das vorhandene PentAGI-Frontend für defensive Robotikberichte an. Die geänderte Startseite lädt das vorhandene MainLayout mit einer kleinen Berichtsnavigation. AppHeader, Seitenleistenkomponenten, Tabs, Karten, Eingabefelder, Tabellen, Badges, Dialoge und das Stylesheet bleiben erhalten. Die Beispielberichte sind synthetisch.
 
-Der lokale Viewer benötigt weder Konto noch Datenbank, Cloud-Modell oder Roboterzugang. Der ursprüngliche Backendcode ist im Fork vorhanden. Er ist in dieser Ansicht nicht angebunden. Ein Wechsel der Benutzeroberfläche ist keine Absicherung eines laufenden Backenddienstes. Für diese Phase wird ausschließlich die statische Ausgabe verwendet.
+Der lokale Viewer benötigt weder Konto noch Datenbank, Cloud-Modell oder Roboterzugang. Der ursprüngliche Backendcode ist im Fork vorhanden. Er ist in dieser Ansicht nicht angebunden. Ein Wechsel der Benutzeroberfläche ist keine Absicherung eines laufenden Backenddienstes. Für die lokale Variante genügt die statische Ausgabe.
 
 ### Bedienung
 
@@ -19,7 +19,7 @@ Der lokale Viewer benötigt weder Konto noch Datenbank, Cloud-Modell oder Robote
    python3 audit.py pruefen beispiele/labor.json > labor-bericht.json
    ```
 
-3. Nach Fall-ID oder Begründung suchen. Ein Klick auf den Fallnamen öffnet den Befund. Der Reiter „Laufdaten“ zeigt den betrachteten Stand.
+3. Nach Fall-ID oder Begründung suchen. Ein Klick auf den Fallnamen öffnet den Befund. Im Beispiel „Erstprüfung“ den Fall 05a öffnen. „Nachweise“ zeigt passende Belege, „Auswirkung“ erklärt die Sperre. Der Reiter „Laufdaten“ zeigt den betrachteten Stand.
 4. Über die Seitenleiste zwischen Läufen wechseln. „Berichte schließen“ entfernt die importierten Berichte aus dem aktuellen Zustand. Beim Neuladen bleiben nur die Beispiele. Eine Anzeigepräferenz der übernommenen Sidebar kann als Cookie gespeichert werden.
 
 Die Oberfläche erwartet ausgewertete Berichte mit lauf, katalog, faelle und ergebnis. Sie akzeptiert den Katalogstand 1.0 mit ROS2-LAB-1 oder GESAMT-1 und maximal 2 MB je Datei. Die zwölf Startfälle haben eigene Kurztitel. Weitere Fälle zeigen Modul und ID. Die Anzeige prüft die Vollständigkeit des Profils, Statuscodes, Summen und Sperrlogik. Sie trifft keine neue fachliche Entscheidung über Belege und authentifiziert keine Berichtsquelle. Originale, Katalog, Exporte und sensible Daten gehören außerhalb des öffentlichen Repositorys.
@@ -31,7 +31,7 @@ Im Ordner frontend mit Node 24, den Frontend-Abhängigkeiten des Forks und der d
 ```bash
 pnpm install --frozen-lockfile
 pnpm exec tsc -p tsconfig.robotics.json
-node --test scripts/robotics.test.mjs
+node --test scripts/robotics*.test.mjs
 pnpm exec vite build --config vite.robotics.mjs
 node standalone.mjs
 ```
@@ -45,6 +45,6 @@ Die Datei dist-robotics/Robotics-Security-AI.html enthält Skript, Styles und Li
 | 3.1 · umgesetzt | Startseite, Branding, lokale Berichtssicht und Import | Testberichte mit 12 und 60 Fällen, Detailansicht und Fehlerbehandlung |
 | 3.2 · implementiert | Die Sitzungsprüfung nutzt den bestehenden Info-Endpunkt. Ein separater Lesedienst akzeptiert explizite Freigaben. | Zwei simulierte Konten und Gastzugriff getestet. Keine allgemeine API-Weiterleitung |
 | 3.3 · implementiert | Freigegebene Auszüge aus dem bestehenden SQLite-Archiv werden getrennt von den privaten Belegen gespeichert. Die Phase-2-Engine entscheidet. | Erstprüfung und Nachtest behalten eigene IDs. Kein impliziter Zugriff auf Vorgänger |
-| 3.4 | Vorhandene Chatansicht für lokale, beleggebundene Erläuterungen prüfen | Jede Aussage verweist auf eine Fall-ID. Kein Ändern von Status oder Freigaben |
+| 3.4 · implementiert | Fallassistent im vorhandenen Dialog mit Eingabekomponenten und Scrollfunktion von PentAGI. Keine Anbindung an die Aufgabensteuerung | Hinweise zu 60 Fällen und vier Zuständen getestet. Jede Antwort nennt Lauf, Fall und Status. Die optionale Themenwahl wurde mit einem lokalen Testdienst geprüft |
 
 Bei jedem Schritt zuerst den vorhandenen Baustein sowie seine Abhängigkeiten prüfen. Die lokale Berichtssicht bleibt auch ohne diese Erweiterungen verwendbar. Die Lizenz des Ausgangsprojekts bleibt erhalten.

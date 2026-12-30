@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
+import { CaseChat } from './case-chat';
 import { critical, demo, labels, readReport, type Report, type Status, title } from './report';
 import { RunContext } from './sidebar';
 import { useSharedReports } from './use-shared-reports';
@@ -23,7 +24,7 @@ const icons = { E: CheckCircle2, A: ShieldAlert, O: CircleDashed, NA: TriangleAl
 const examples = [demo(), demo(true)];
 const shared = ['http:', 'https:'].includes(location.protocol) && location.pathname === '/robotics/';
 
-function Dashboard({ report }: { report: Report }) {
+function Dashboard({ report, onAccessDenied }: { report: Report; onAccessDenied?: () => void }) {
     const [filter, setFilter] = useState<Status | ''>('');
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState('');
@@ -116,19 +117,20 @@ function Dashboard({ report }: { report: Report }) {
         </Tabs>
         <p className="text-muted-foreground text-xs">{shared ? 'Freigaben werden alle 30 Sekunden geprüft.' : 'Geöffnete Berichte werden beim Neuladen verworfen.'} Keine Betriebsfreigabe.</p>
         <Dialog open={!!finding} onOpenChange={open => { if (!open) setSelected(''); }}>
-            {finding && <DialogContent>
+            {finding && <DialogContent className="flex max-h-[92dvh] flex-col overflow-y-auto p-4 sm:max-w-xl sm:p-6">
                 <DialogHeader>
                     <DialogTitle>{selected} · {title(selected)}</DialogTitle>
                     <DialogDescription>{labels[finding.status]} · {critical(selected) ? 'Sperrrelevanter Prüffall' : 'Regulärer Prüffall'}</DialogDescription>
                 </DialogHeader>
-                <p className="text-sm leading-6 wrap-anywhere">{finding.grund}</p>
+                <p className="max-h-[18dvh] shrink-0 overflow-y-auto text-sm leading-6 wrap-anywhere">{finding.grund}</p>
+                <CaseChat key={selected} id={selected} report={report} onAccessDenied={onAccessDenied} />
             </DialogContent>}
         </Dialog>
     </div>;
 }
 
 function SharedReports() {
-    const { reports, message, refresh, loading } = useSharedReports();
+    const { reports, message, refresh, loading, assistant } = useSharedReports();
     const [chosen, setChosen] = useState('');
     const names = reports.map(r => r.lauf.id);
     const active = Math.max(0, names.indexOf(chosen));
@@ -141,7 +143,7 @@ function SharedReports() {
                     <AppHeaderAction label="Neu laden" icon={<RefreshCw />} loading={loading} onClick={refresh} />
                 </AppHeaderActions>
             </AppHeader>
-            {current ? <Dashboard key={current.lauf.id} report={current} /> :
+            {current ? <Dashboard key={current.lauf.id} report={current} onAccessDenied={assistant ? refresh : undefined} /> :
                 <Card className="m-5 flex flex-col items-start gap-4 p-6">
                     <Badge variant="blue">Nur Leserechte</Badge>
                     <p role="status">{message}</p>

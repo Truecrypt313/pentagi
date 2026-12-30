@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { classifyLocally } from './assistant.mjs';
 import { openLibrary } from './store.mjs';
 import { createViewer, sessionCheck } from './service.mjs';
 
@@ -14,6 +15,6 @@ for (const [,file,ext] of html.matchAll(/(?:src|href)="\.\/(assets\/[a-zA-Z0-9_-
 if (assets.size < 3) throw Error('Statische Dateien fehlen');
 const check = sessionCheck(REPORT_AUTH_ORIGIN,REPORT_ISSUER,REPORT_COOKIE);
 const library = openLibrary(REPORT_DB);
-const server = createViewer(library,check,assets);
+const server = createViewer(library,check,assets,process.env.REPORT_QWEN === '1' ? classifyLocally : null);
 server.on('close',library.close);
 server.listen(Number(REPORT_PORT),'127.0.0.1',() => console.log('Berichtsdienst auf Loopback bereit.'));

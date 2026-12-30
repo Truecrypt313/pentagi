@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createAssistant } from './assistant.mjs';
 import { subject } from './store.mjs';
 
 export function identity(data, issuer) {
@@ -32,7 +33,8 @@ export function sessionCheck(origin, issuer, cookieName = 'auth') {
     };
 }
 
-export function createViewer(library, check, assets) {
+export function createViewer(library, check, assets, classify = null) {
+    const assistant = classify ? createAssistant(library, check, classify) : null;
     return createServer(async (req,res) => {
         res.setHeader('Cache-Control','private, no-store');
         res.setHeader('X-Content-Type-Options','nosniff');
@@ -43,19 +45,21 @@ export function createViewer(library, check, assets) {
             res.writeHead(code,{'Content-Type':type});
             res.end(body);
         };
-        if (req.method !== 'GET') return send(405);
+        const query = assistant && req.url === '/robotics/explain';
+        if (req.method !== (query ? 'POST' : 'GET')) return send(405);
         const asset = assets.get(req.url);
         if (asset) return send(200,asset.content,asset.type);
-        if (req.url !== '/robotics/reports') return send(404);
+        if (!query && req.url !== '/robotics/reports') return send(404);
         if (req.headers['x-robotics-viewer'] !== '1' ||
             (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) return send(403);
         if (req.headers.authorization) return send(403);
         try {
             const session = await check(req.headers.cookie);
             if (!session) return send(401);
+            if (query) return await assistant(req,session,send);
             const reports = library.list(session.principal);
             if (session.expires <= Date.now()) return send(401);
-            return send(200,JSON.stringify({ reports, expires:session.expires }),'application/json; charset=utf-8');
+            return send(200,JSON.stringify({ reports, assistant:!!assistant, expires:session.expires }),'application/json; charset=utf-8');
         } catch { return send(503); }
     });
 }
