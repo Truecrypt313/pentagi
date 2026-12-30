@@ -83,6 +83,23 @@ Dieser Auszug enthält nur ein Gerät. Für den vollständigen Beispiellauf fehl
 - „Prüfvorschläge speichern“ exportiert bei vorhandenen Hinweisen ein JSON-Array mit Lauf, Fall, Dokument-ID (SHA-256 der Originalbytes), Fundstelle, Beobachtung und offener Frage. Vor einer Weitergabe die enthaltenen Geräte- und Wegbezeichnungen prüfen. Die Dokument-ID dient dem Dateiabgleich. Der Export enthält keine Statusentscheidungen.
 - Die Sichtung bleibt beim Wechsel zwischen Chat und Rollenmatrix im Dialog erhalten. Leeren, Schließen oder eine neue Prüfung entfernt das vorherige Ergebnis aus der Ansicht. Bereits heruntergeladene Dateien bleiben erhalten. Die Matrix geht weder an ein Sprachmodell noch an den Lesedienst.
 
+## Bericht erstellen
+
+Die lokale Anwendung erstellt aus dem ausgewählten Lauf einen statischen HTML-Entwurf. Suche und Filter der Prüffalltabelle beeinflussen die Ausgabe nicht. Die gemeinsame Berichtssicht bietet diesen Export nicht an. Beim Öffnen der Vorschau sind die zusätzlichen Optionen ausgeschaltet.
+
+| Auswahl | Enthaltene Daten |
+|---|---|
+| Kurzfassung | Lauf-ID, Profil, Kennzahlen, Gesamtstatus, relevante Fall-IDs und Status der abweichenden, offenen und ausgeschlossenen Fälle. Testdaten sind gekennzeichnet |
+| Laufdaten und Begründungen | Zusätzlich Hersteller, Modell, Umgebung, Softwarestand, Konfiguration, Stichtag und alle Fälle mit Begründungen |
+| Nachtest einbeziehen | Bei passendem Vorgänger dessen ID und Gesamtstatus sowie die jeweiligen Statuswechsel. Frühere Begründungen werden nicht übernommen |
+| Bericht mit Matrix | Nur aus einer geöffneten 05a-Sichtung. Enthält die Herkunft der Matrix, Anzahlen und bis zu zehn Zeilenverweise für Schreibrechte der Beobachterrolle. In der Detailansicht kommt die Dokument-ID hinzu |
+
+Die Matrixfeststellungen bleiben von der fachlichen Entscheidung getrennt. Widerspricht ein gemeldetes Schreibrecht einem bestätigten 05a-Befund, erscheint ein Prüfhinweis. Die Matrix kann den Gesamtstatus nicht ändern. Nach Schließen des Falldialogs ist die Sichtung verworfen und fehlt in späteren Entwürfen.
+
+Die Vorschau entspricht der gespeicherten Datei. Diese enthält keine Skripte oder externen Ressourcen. Geräteverzeichnisse, Rohdateien und Chats werden nicht angehängt. Die Kurzfassung kann über die Lauf-ID Rückschlüsse auf interne Systeme zulassen. Auch die Begründungen können sensible Daten enthalten. Vor einer Weitergabe die Vorschau fachlich und auf vertrauliche Angaben prüfen. Es erfolgt kein automatischer Versand.
+
+Die HTML-Datei lokal öffnen und über den Browser drucken oder als PDF speichern. Bei Bedarf die automatisch ergänzten Kopf- und Fußzeilen des Browsers ausschalten, damit keine lokalen Dateipfade erscheinen. Ein Entwurf ist keine Betriebsfreigabe.
+
 ## Lokaler Funktionstest
 
 Im Verzeichnis frontend mit Node 24 `node robotics/check.mjs` ausführen. Die durch den Build erzeugte Einzeldatei funktioniert separat mit `node Robotics-Check.mjs`. Es sind keine zusätzlichen Pakete oder Administratorrechte für die Einzeldatei erforderlich.

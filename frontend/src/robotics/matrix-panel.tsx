@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { CaseChat } from './case-chat';
+import type { DraftMatrix } from './draft';
+import { download, DraftDialog } from './draft-dialog';
 import { inspectMatrix, matrixLimit } from './matrix';
 import type { Report } from './report';
 
@@ -20,17 +22,11 @@ function example(report: Report) {
     return new File([rows.join('\n')+'\n'],'Beispiel-'+id+'.csv',{type:'text/csv'});
 }
 
-function download(blob: Blob, name: string) {
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href),1000);
-}
+type Props = { report: Report; previous?: Report; demo: boolean };
 
-function MatrixPanel({ report, demo }: { report: Report; demo: boolean }) {
+function MatrixPanel({ report, previous, demo }: Props) {
     const input = useRef<HTMLInputElement>(null);
-    const [result, setResult] = useState<Awaited<ReturnType<typeof inspectMatrix>> & { source: string }>();
+    const [result, setResult] = useState<DraftMatrix>();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [page, setPage] = useState(0);
@@ -106,16 +102,19 @@ function MatrixPanel({ report, demo }: { report: Report; demo: boolean }) {
                 <summary className="cursor-pointer">Dokument-ID anzeigen</summary>
                 <code className="block break-all pt-1">{result.document}</code>
             </details>
-            {result.proposals.length > 0 && <Button size="sm" variant="outline" onClick={() =>
-                download(new Blob([JSON.stringify(result.proposals,null,2)],{type:'application/json'}),'Pruefvorschlaege-05a.json')}>
-                <Download />Prüfvorschläge speichern ({result.proposals.length})
-            </Button>}
+            <div className="flex flex-wrap gap-2">
+                <DraftDialog report={report} previous={previous} matrix={result} />
+                {result.proposals.length > 0 && <Button size="sm" variant="outline" onClick={() =>
+                    download(new Blob([JSON.stringify(result.proposals,null,2)],{type:'application/json'}),'Pruefvorschlaege-05a.json')}>
+                    <Download />Prüfvorschläge speichern ({result.proposals.length})
+                </Button>}
+            </div>
         </>}
         <p className="text-muted-foreground text-xs">Nur lokal. Der Bericht bleibt unverändert. Beim Schließen wird die Sichtung verworfen.</p>
     </section>;
 }
 
-export function LocalCase05a({ report, demo }: { report: Report; demo: boolean }) {
+export function LocalCase05a({ report, previous, demo }: Props) {
     return <Tabs defaultValue="chat" className="flex min-h-0 flex-col">
         <TabsList className="shrink-0 self-start">
             <TabsTrigger value="chat">Chat</TabsTrigger>
@@ -125,7 +124,7 @@ export function LocalCase05a({ report, demo }: { report: Report; demo: boolean }
             <CaseChat id="05a" report={report} />
         </TabsContent>
         <TabsContent forceMount value="matrix" className="overflow-y-auto data-[state=inactive]:hidden">
-            <MatrixPanel report={report} demo={demo} />
+            <MatrixPanel report={report} previous={previous} demo={demo} />
         </TabsContent>
     </Tabs>;
 }

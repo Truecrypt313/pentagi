@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
 import { CaseChat } from './case-chat';
+import { DraftDialog } from './draft-dialog';
 import { LocalCase05a } from './matrix-panel';
 import { critical, demo, labels, readReport, type Report, type Status, title } from './report';
 import { Retest } from './retest';
@@ -131,7 +132,7 @@ function Dashboard({ report, previous, onAccessDenied }: { report: Report; previ
                 </DialogHeader>
                 <p className="max-h-[18dvh] shrink-0 overflow-y-auto text-sm leading-6 wrap-anywhere">{finding.grund}</p>
                 {!shared && selected === '05a'
-                    ? <LocalCase05a report={report} demo={examples.includes(report)} />
+                    ? <LocalCase05a report={report} previous={previous} demo={examples.includes(report)} />
                     : <CaseChat key={selected} id={selected} report={report} onAccessDenied={onAccessDenied} />}
             </DialogContent>}
         </Dialog>
@@ -172,6 +173,7 @@ function LocalReports() {
     const [error,setError] = useState('');
     const [loading,setLoading] = useState(false);
     const input = useRef<HTMLInputElement>(null);
+    const previous = runs.find((r,i) => (i < examples.length) === (active < examples.length) && r.lauf.id === runs[active]?.lauf.vorgaenger);
     const names = ['Erstprüfung','Nachprüfung',...runs.slice(2).map(r => r.lauf.id)];
     const select = (i: number) => { setActive(i); setError(''); };
     async function openFile(file: File) {
@@ -196,12 +198,12 @@ function LocalReports() {
                         event.target.value = '';
                         if (file) void openFile(file);
                     }} />
+                    <DraftDialog key={active} report={runs[active]!} previous={previous} />
                     <AppHeaderAction label="Bericht öffnen" icon={<FileUp />} loading={loading} onClick={() => input.current?.click()} />
                 </AppHeaderActions>
             </AppHeader>
             {error && <p role="alert" className="border-b bg-red-500/10 px-4 py-3 text-sm">{error}</p>}
-            <Dashboard key={active} report={runs[active]!}
-                previous={runs.find((r,i) => (i < examples.length) === (active < examples.length) && r.lauf.id === runs[active]?.lauf.vorgaenger)} />
+            <Dashboard key={active} report={runs[active]!} previous={previous} />
         </>} /></Route></Routes></MemoryRouter>
     </RunContext.Provider>;
 }

@@ -109,6 +109,6 @@ export async function inspectMatrix(report: Report, bytes: ArrayBuffer) {
         lauf:lauf.id, fall:'05a', dokument:document, fundstelle:note.location,
         beobachtung:note.observation, offene_frage:note.question,
     }));
-    return { document, count:devices.length, covered:devices.length-missing.size, paths:routes.size,
+    return { run:lauf.id, document, count:devices.length, covered:devices.length-missing.size, paths:routes.size,
         hits:hits.length, gaps:gaps.length, proposals };
 }
