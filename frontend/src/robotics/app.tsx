@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 
 import { CaseChat } from './case-chat';
 import { critical, demo, labels, readReport, type Report, type Status, title } from './report';
+import { Retest } from './retest';
 import { RunContext } from './sidebar';
 import { useSharedReports } from './use-shared-reports';
 
@@ -24,7 +25,8 @@ const icons = { E: CheckCircle2, A: ShieldAlert, O: CircleDashed, NA: TriangleAl
 const examples = [demo(), demo(true)];
 const shared = ['http:', 'https:'].includes(location.protocol) && location.pathname === '/robotics/';
 
-function Dashboard({ report, onAccessDenied }: { report: Report; onAccessDenied?: () => void }) {
+function Dashboard({ report, previous, onAccessDenied }: { report: Report; previous?: Report; onAccessDenied?: () => void }) {
+    const [tab, setTab] = useState('overview');
     const [filter, setFilter] = useState<Status | ''>('');
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState('');
@@ -67,11 +69,15 @@ function Dashboard({ report, onAccessDenied }: { report: Report; onAccessDenied?
                 {(['E','A','O'] as const).map(k => s[k] > 0 && <div key={k} style={{flex:s[k]}} className={{E:'bg-teal-600',A:'bg-rose-500',O:'bg-amber-400'}[k]} />)}
             </div>
         </div>
-        <Tabs defaultValue="overview">
-            <TabsList>
+        <Tabs value={tab === 'retest' && !lauf.vorgaenger ? 'overview' : tab} onValueChange={setTab}>
+            <TabsList className="max-w-full [&>button]:max-sm:px-2 [&>button]:max-sm:text-xs">
                 <TabsTrigger value="overview">Prüffälle ({total})</TabsTrigger>
                 <TabsTrigger value="details">Laufdaten</TabsTrigger>
+                {lauf.vorgaenger && <TabsTrigger value="retest">Nachtest</TabsTrigger>}
             </TabsList>
+            {lauf.vorgaenger && <TabsContent value="retest">
+                <Retest report={report} previous={previous} shared={shared} select={setSelected} />
+            </TabsContent>}
             <TabsContent value="overview">
                 <Card className="overflow-hidden">
                     <div className="flex flex-wrap items-center gap-2 border-b p-3">
@@ -143,7 +149,7 @@ function SharedReports() {
                     <AppHeaderAction label="Neu laden" icon={<RefreshCw />} loading={loading} onClick={refresh} />
                 </AppHeaderActions>
             </AppHeader>
-            {current ? <Dashboard key={current.lauf.id} report={current} onAccessDenied={assistant ? refresh : undefined} /> :
+            {current ? <Dashboard key={current.lauf.id} report={current} previous={reports.find(r => r.lauf.id === current.lauf.vorgaenger)} onAccessDenied={assistant ? refresh : undefined} /> :
                 <Card className="m-5 flex flex-col items-start gap-4 p-6">
                     <Badge variant="blue">Nur Leserechte</Badge>
                     <p role="status">{message}</p>
@@ -191,7 +197,8 @@ function LocalReports() {
                 </AppHeaderActions>
             </AppHeader>
             {error && <p role="alert" className="border-b bg-red-500/10 px-4 py-3 text-sm">{error}</p>}
-            <Dashboard key={active} report={runs[active]!} />
+            <Dashboard key={active} report={runs[active]!}
+                previous={runs.find((r,i) => (i < examples.length) === (active < examples.length) && r.lauf.id === runs[active]?.lauf.vorgaenger)} />
         </>} /></Route></Routes></MemoryRouter>
     </RunContext.Provider>;
 }

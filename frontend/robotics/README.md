@@ -55,6 +55,22 @@ Die Schaltflächen funktionieren immer lokal. Freitext wird standardmäßig anha
 
 Qwen wählt höchstens zwei Themen. Die Antwort entsteht im Browser aus festen Hinweisen und den Daten des gewählten Falls. Der Dienst bearbeitet jeweils eine Modellanfrage, wartet bis zu 20 Sekunden und fordert zwei Minuten Vorhaltezeit für das Modell an. Bei Überlastung, Zeitüberschreitung oder ungültiger Modellausgabe greift die regelbasierte Einordnung. Bei verweigertem Zugriff verwirft der Dialog die Antwort und die Ansicht ruft die Freigaben neu ab.
 
+## Nachtest
+
+„Nachtest“ erscheint bei einem Verweis auf einen Vorgängerlauf. Für lokale Berichte beide ausgewerteten JSON-Dateien öffnen, anschließend den neueren Lauf auswählen. Die Beispielberichte bleiben von eigenen Importen getrennt. Im Lesedienst müssen beide Läufe für dasselbe Konto freigegeben sein. Wird nur die ältere Freigabe entzogen, verschwindet der Vergleich mit der nächsten Aktualisierung. Der Nachtest bleibt verfügbar.
+
+Die Zuordnung folgt der Vorgänger-ID. Geprüft werden unter anderem Hersteller, Modell, Umgebung, Profil, Katalog, Fallbestand und zeitliche Reihenfolge. Für die Vergleichsanzeige Zeitstempel im Format `2026-12-30T12:00:00+01:00` oder mit Z verwenden. Lokal müssen die Geräte in derselben Reihenfolge vorliegen. Freigegebene Auszüge enthalten keine Geräteliste. Dort muss das vertrauenswürdige Phase-2-Archiv die Gerätebindung bereits geprüft haben.
+
+Die Ansicht zählt Statuswechsel. Sie zeigt Änderungen der Anwendbarkeit gesondert an. „Alle Fälle anzeigen“ macht auch geänderte Begründungen bei unverändertem Status sichtbar. Der Fallname öffnet den Befund und die Hilfestellung des Nachtests. Die Ansicht berechnet keine Rangliste und übernimmt keine früheren Entscheidungen.
+
+## Lokaler Funktionstest
+
+Im Verzeichnis frontend mit Node 24 `node robotics/check.mjs` ausführen. Die durch den Build erzeugte Einzeldatei funktioniert separat mit `node Robotics-Check.mjs`. Es sind keine zusätzlichen Pakete oder Administratorrechte für die Einzeldatei erforderlich.
+
+Der Test prüft die [lokale Modellliste](https://docs.ollama.com/api/tags) auf `qwen3.5:9b`. Wenn das Modell vorhanden ist, sendet er nacheinander vier feste, synthetische Fragen über dieselbe Schnittstelle wie der Lesedienst. Er meldet Zeiten und erkannte Themen. Bei einem Zeitlimit oder einer ungültigen Antwort bricht die Serie ab. Dabei kann das Modell in den Arbeitsspeicher geladen werden. Der Test lädt keine Modelle herunter und liest keine Berichte.
+
+Ist `REPORT_AUTH_ORIGIN` gesetzt, prüft das Programm zusätzlich die Gastantwort des bestehenden Info-Endpunkts ohne Sitzungscookie. Nur die eigene vertrauenswürdige Origin verwenden. Der Prozess endet mit Code 0 bei erfolgreicher Gast- und Modellprüfung, 2 bei erfolgreicher Modellprüfung ohne konfigurierte Gastprüfung und 1 bei einem Fehler. Auch Code 0 bestätigt keine Anmeldung. Für die Abnahme im Browser mit einem Testkonto einen freigegebenen Lauf öffnen, im Fallassistenten Qwen einschalten und eine Frage eintippen. Die Antwort muss „Themenwahl mit Qwen“ anzeigen. Mit einem getrennten Konto ohne Freigabe darf der Lauf nicht erscheinen.
+
 ## Verifikation und Grenzen
 
 ```bash

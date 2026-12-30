@@ -2,7 +2,7 @@ export const labels = { E: 'Erfüllt', A: 'Abweichung', O: 'Offen', NA: 'Entfäl
 export type Status = keyof typeof labels;
 export type Finding = { status: Status; grund: string };
 export type Report = {
-    lauf: Record<'id' | 'hersteller' | 'modell' | 'stand' | 'profil' | 'umgebung' | 'stichtag' | 'konfiguration', string> & { vorgaenger?: string | null };
+    lauf: Record<'id' | 'hersteller' | 'modell' | 'stand' | 'profil' | 'umgebung' | 'stichtag' | 'konfiguration', string> & { vorgaenger?: string | null; geraete?: string[] };
     faelle: Record<string, Finding>;
     ergebnis: Record<Status | 'N', number> & { status: string };
     katalog: string;
@@ -62,7 +62,11 @@ export function readReport(raw: string): Report {
 export function demo(after = false): Report {
     const faelle: Report['faelle'] = {};
     for (const id of Object.keys(titles)) faelle[id] = { status: 'E', grund: 'Synthetischer Positivfall.' };
-    if (!after) {
+    if (after) {
+        faelle['05a'] = { status: 'E', grund: 'Die korrigierte Testmatrix weist der Beobachterrolle für alle drei Roboter nur Leserechte zu.' };
+        faelle['12a'] = { status: 'E', grund: 'Das Testprotokoll ordnet die Bedienereignisse der jeweiligen Rolle und dem Zeitpunkt zu.' };
+        faelle['01b'] = { status: 'E', grund: 'Der dokumentierte Teststand stimmt mit der Freigabeliste überein.' };
+    } else {
         faelle['05a'] = { status: 'A', grund: 'In der Testmatrix besitzt die Beobachterrolle für robot2 Schreibrechte. Rollenbindung prüfen und nach der Korrektur neu bewerten.' };
         faelle['12a'] = { status: 'O', grund: 'Ein vollständiges Ereignisprotokoll fehlt.' };
         faelle['01b'] = { status: 'O', grund: 'Die Freigabe für den Softwarestand fehlt.' };
@@ -70,7 +74,8 @@ export function demo(after = false): Report {
     return {
         lauf: { id: after ? 'DEMO-02' : 'DEMO-01', profil: 'ROS2-LAB-1', hersteller: 'Demo',
             modell: 'ROS 2 · Testflotte', stand: after ? 'Teststand 2' : 'Teststand 1',
-            umgebung: 'Testdaten', konfiguration: after ? 'K2' : 'K1', stichtag: '2026-12-30' },
+            umgebung: 'Testdaten', konfiguration: after ? 'K2' : 'K1', stichtag: after ? '2026-12-30T12:00:00Z' : '2026-12-29T12:00:00Z',
+            geraete: ['robot1','robot2','robot3'], vorgaenger: after ? 'DEMO-01' : null },
         faelle, ergebnis: summarize(faelle), katalog: catalog,
     };
 }

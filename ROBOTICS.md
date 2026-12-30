@@ -1,6 +1,6 @@
 # Robotics Security AI · Phase 3
 
-**Stand nach Phase 3.4** · Der Fallassistent erklärt den ausgewählten Befund und nennt passende Nachweise und Prüfschritte. Die lokale Einzeldatei funktioniert ohne Server und Modell. Der Lesedienst kann zusätzlich eine bestehende Sitzung, einzelne Berichtsfreigaben und optional Qwen zur Themenwahl nutzen. Die Abnahme mit echter PentAGI-Sitzung und lokalem Modell steht aus.
+**Stand nach Phase 3.5** · Der Reiter „Nachtest“ zeigt, welche Status sich gegenüber dem zugehörigen Vorgänger geändert haben. Der Fallassistent erklärt den ausgewählten Befund und nennt passende Nachweise und Prüfschritte. Die lokale Einzeldatei funktioniert ohne Server und Modell. Der Lesedienst kann zusätzlich eine bestehende Sitzung, einzelne Berichtsfreigaben und optional Qwen zur Themenwahl nutzen. Die Abnahme mit echter PentAGI-Sitzung und lokalem Modell steht aus.
 
 [Bedienung, Integration und Grenzen der Berichtssicht](frontend/robotics/README.md)
 
@@ -12,7 +12,7 @@ Der lokale Viewer benötigt weder Konto noch Datenbank, Cloud-Modell oder Robote
 
 ### Bedienung
 
-1. Die erzeugte HTML-Datei lokal öffnen. „Erstprüfung“ zeigt einen simulierten Konflikt, „Nachprüfung“ die korrigierte Testvariante.
+1. Die erzeugte HTML-Datei lokal öffnen. „Erstprüfung“ zeigt einen simulierten Konflikt, „Nachprüfung“ die korrigierte Testvariante. Dort unter „Nachtest“ die drei Statuswechsel öffnen. „Alle Fälle anzeigen“ schließt die übrigen neun Fälle ein.
 2. Über „Bericht öffnen“ eine ausgewertete JSON-Datei der Phase-2-Engine auswählen. In der privaten Phase-2-Arbeitskopie erzeugt beispielsweise folgender Aufruf einen lokalen Export.
 
    ```bash
@@ -34,9 +34,10 @@ pnpm exec tsc -p tsconfig.robotics.json
 node --test scripts/robotics*.test.mjs
 pnpm exec vite build --config vite.robotics.mjs
 node standalone.mjs
+node robotics/bundle-check.mjs
 ```
 
-Die Datei dist-robotics/Robotics-Security-AI.html enthält Skript, Styles und Lizenzhinweise. Die mitgelieferten Beispiele enthalten keine realen Gerätekennungen. Den generierten Ordner nicht einchecken.
+Die Datei dist-robotics/Robotics-Security-AI.html enthält Skript, Styles und Lizenzhinweise. Die mitgelieferten Beispiele enthalten keine realen Gerätekennungen. Der letzte Befehl erzeugt zusätzlich die eigenständig ausführbare Diagnosedatei dist-robotics/Robotics-Check.mjs. Den generierten Ordner nicht einchecken.
 
 ### Umsetzungsstand
 
@@ -46,5 +47,6 @@ Die Datei dist-robotics/Robotics-Security-AI.html enthält Skript, Styles und Li
 | 3.2 · implementiert | Die Sitzungsprüfung nutzt den bestehenden Info-Endpunkt. Ein separater Lesedienst akzeptiert explizite Freigaben. | Zwei simulierte Konten und Gastzugriff getestet. Keine allgemeine API-Weiterleitung |
 | 3.3 · implementiert | Freigegebene Auszüge aus dem bestehenden SQLite-Archiv werden getrennt von den privaten Belegen gespeichert. Die Phase-2-Engine entscheidet. | Erstprüfung und Nachtest behalten eigene IDs. Kein impliziter Zugriff auf Vorgänger |
 | 3.4 · implementiert | Fallassistent im vorhandenen Dialog mit Eingabekomponenten und Scrollfunktion von PentAGI. Keine Anbindung an die Aufgabensteuerung | Hinweise zu 60 Fällen und vier Zuständen getestet. Jede Antwort nennt Lauf, Fall und Status. Die optionale Themenwahl wurde mit einem lokalen Testdienst geprüft |
+| 3.5 · implementiert | Vergleich mit dem explizit verknüpften Vorgänger und separate lokale Diagnose | Desktop, Mobilansicht und Entzug der Vorgängerfreigabe geprüft. Diagnosetest mit nachgebildeten Diensten |
 
 Bei jedem Schritt zuerst den vorhandenen Baustein sowie seine Abhängigkeiten prüfen. Die lokale Berichtssicht bleibt auch ohne diese Erweiterungen verwendbar. Die Lizenz des Ausgangsprojekts bleibt erhalten.
