@@ -2,7 +2,7 @@ export const labels = { E: 'Erfüllt', A: 'Abweichung', O: 'Offen', NA: 'Entfäl
 export type Status = keyof typeof labels;
 export type Finding = { status: Status; grund: string };
 export type Report = {
-    lauf: Record<'id' | 'hersteller' | 'modell' | 'stand' | 'profil' | 'umgebung' | 'stichtag' | 'konfiguration', string>;
+    lauf: Record<'id' | 'hersteller' | 'modell' | 'stand' | 'profil' | 'umgebung' | 'stichtag' | 'konfiguration', string> & { vorgaenger?: string | null };
     faelle: Record<string, Finding>;
     ergebnis: Record<Status | 'N', number> & { status: string };
     katalog: string;
@@ -44,6 +44,7 @@ export function readReport(raw: string): Report {
     const { lauf, faelle, ergebnis } = data;
     for (const k of ['id','hersteller','modell','stand','profil','umgebung','stichtag','konfiguration'] as const)
         if (!text(lauf[k])) throw Error('Laufdaten fehlen.');
+    if (lauf.vorgaenger != null && !text(lauf.vorgaenger)) throw Error('Ungültiger Vorgänger.');
     const ids = lauf.profil === 'ROS2-LAB-1' ? Object.keys(titles)
         : lauf.profil === 'GESAMT-1' ? modules.flatMap((_, i) => [...'abcd'].map(x => String(i+1).padStart(2,'0')+x)) : [];
     if (!ids.length || ids.length !== Object.keys(faelle).length) throw Error('Profil oder Fallzahl unvollständig.');

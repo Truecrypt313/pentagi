@@ -8,16 +8,16 @@ import {
 } from '@/components/ui/sidebar';
 
 export const RunContext = createContext<{
-    names: string[]; active: number; select: (i: number) => void; clear: () => void;
+    shared?: boolean; names: string[]; active: number; select: (i: number) => void; clear: () => void;
 }>({ names: [], active: 0, select: () => {}, clear: () => {} });
 
 export function MainSidebar() {
-    const { names, active, select, clear } = useContext(RunContext);
+    const { names, active, select, clear, shared } = useContext(RunContext);
     const [dark, setDark] = useState(document.documentElement.classList.contains('dark'));
     const entry = (i: number) => (
         <SidebarMenuItem key={i}>
             <SidebarMenuButton isActive={active === i} onClick={() => select(i)} title={names[i]}>
-                {i < 2 ? <FlaskConical /> : <FileCheck2 />}<span>{names[i]}</span>
+                {!shared && i < 2 ? <FlaskConical /> : <FileCheck2 />}<span>{names[i]}</span>
             </SidebarMenuButton>
         </SidebarMenuItem>
     );
@@ -30,22 +30,22 @@ export function MainSidebar() {
         <SidebarSeparator />
         <SidebarContent>
             <SidebarGroup>
-                <SidebarGroupLabel>Lokale Berichte</SidebarGroupLabel>
-                {names.length === 2 ? <p className="text-muted-foreground px-2 py-1 text-xs">Noch keine Datei geöffnet.</p> :
-                    <SidebarMenu>{names.map((_, i) => i >= 2 && entry(i))}</SidebarMenu>}
+                <SidebarGroupLabel>{shared ? 'Für mich freigegeben' : 'Lokale Berichte'}</SidebarGroupLabel>
+                {!shared && names.length === 2 ? <p className="text-muted-foreground px-2 py-1 text-xs">Noch keine Datei geöffnet.</p> :
+                    <SidebarMenu>{names.map((_, i) => (shared || i >= 2) && entry(i))}</SidebarMenu>}
             </SidebarGroup>
-            <SidebarGroup>
+            {!shared && <SidebarGroup>
                 <SidebarGroupLabel>Beispieldaten</SidebarGroupLabel>
                 <SidebarMenu>{entry(0)}{entry(1)}</SidebarMenu>
-            </SidebarGroup>
+            </SidebarGroup>}
         </SidebarContent>
         <SidebarFooter className="gap-2 p-3">
-            {names.length > 2 && <Button onClick={clear} variant="outline" size="sm"><Trash2 />Berichte schließen</Button>}
+            {!shared && names.length > 2 && <Button onClick={clear} variant="outline" size="sm"><Trash2 />Berichte schließen</Button>}
             <Button className="justify-start" size="sm" variant="ghost" onClick={() => {
                 document.documentElement.classList.toggle('dark', !dark);
                 setDark(!dark);
             }}>{dark ? <Sun /> : <Moon />}{dark ? 'Heller Modus' : 'Dunkler Modus'}</Button>
-            <div className="text-muted-foreground flex items-center gap-2 px-2 text-xs"><Bot className="size-4" />Lokale Auswertung</div>
+            <div className="text-muted-foreground flex items-center gap-2 px-2 text-xs"><Bot className="size-4" /> {shared ? 'Nur Leserechte' : 'Lokale Auswertung'}</div>
         </SidebarFooter>
     </Sidebar>;
 }

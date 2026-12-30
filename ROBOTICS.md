@@ -1,5 +1,9 @@
 # Robotics Security AI · Phase 3
 
+**Stand nach Phase 3.2 und 3.3** · Die lokale Einzeldatei bleibt verfügbar. Für die optionale Berichtssicht mit bestehender Sitzung sind nun ein Lesedienst, selektive Freigaben und ein Import aus dem Phase-2-Archiv vorhanden. Die Sitzungsanbindung wurde mit nachgebildeten Antworten geprüft. Die Abnahme gegen eine echte PentAGI-Instanz steht aus.
+
+[Bedienung, Integration und Grenzen der Berichtssicht](frontend/robotics/README.md)
+
 ## 3.1 · Lokale Prüfberichte
 
 Dieser Branch passt das vorhandene PentAGI-Frontend für defensive Robotikberichte an. Die geänderte Startseite lädt das vorhandene MainLayout mit einer kleinen Berichtsnavigation. AppHeader, Seitenleistenkomponenten, Tabs, Karten, Eingabefelder, Tabellen, Badges, Dialoge und das Stylesheet bleiben erhalten. Die Beispielberichte sind synthetisch.
@@ -34,13 +38,13 @@ node standalone.mjs
 
 Die Datei dist-robotics/Robotics-Security-AI.html enthält Skript, Styles und Lizenzhinweise. Die mitgelieferten Beispiele enthalten keine realen Gerätekennungen. Den generierten Ordner nicht einchecken.
 
-### Plan nach dem ersten Schritt
+### Umsetzungsstand
 
 | Reihenfolge | Anpassung am Fork | Abnahme |
 |---|---|---|
 | 3.1 · umgesetzt | Startseite, Branding, lokale Berichtssicht und Import | Testberichte mit 12 und 60 Fällen, Detailansicht und Fehlerbehandlung |
-| 3.2 | Konten und Berechtigungen des vorhandenen Systems auf isolierte Wiederverwendbarkeit prüfen. Nur Leserechte für die Berichtssicht vorsehen | Zwei Nutzer sehen ausschließlich ihre freigegebenen Berichte. Kein Zugriff auf allgemeine Ausführungsfunktionen |
-| 3.3 | Vorhandenes Datenmodell auf gemeinsame Ablage mit getrennten Berichtstabellen prüfen. Die Phase-2-Engine bleibt die Bewertungsinstanz | Original und Nachtest bleiben getrennt. Profilwechsel und geänderte Stände werden nachvollziehbar |
+| 3.2 · implementiert | Die Sitzungsprüfung nutzt den bestehenden Info-Endpunkt. Ein separater Lesedienst akzeptiert explizite Freigaben. | Zwei simulierte Konten und Gastzugriff getestet. Keine allgemeine API-Weiterleitung |
+| 3.3 · implementiert | Freigegebene Auszüge aus dem bestehenden SQLite-Archiv werden getrennt von den privaten Belegen gespeichert. Die Phase-2-Engine entscheidet. | Erstprüfung und Nachtest behalten eigene IDs. Kein impliziter Zugriff auf Vorgänger |
 | 3.4 | Vorhandene Chatansicht für lokale, beleggebundene Erläuterungen prüfen | Jede Aussage verweist auf eine Fall-ID. Kein Ändern von Status oder Freigaben |
 
 Bei jedem Schritt zuerst den vorhandenen Baustein sowie seine Abhängigkeiten prüfen. Die lokale Berichtssicht bleibt auch ohne diese Erweiterungen verwendbar. Die Lizenz des Ausgangsprojekts bleibt erhalten.

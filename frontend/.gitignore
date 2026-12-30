@@ -38,3 +38,8 @@ test-report.xml
 
 # Raw captures from the shared stand: real pentest data, never committed
 e2e/fixtures/captures/
+
+# Private Robotics report stores (keep outside the checkout)
+*.sqlite*
+*.db
+*.db-*

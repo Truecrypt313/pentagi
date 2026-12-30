@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleDashed, FileUp, LayoutDashboard, Search, ShieldAlert, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, CircleDashed, FileUp, LayoutDashboard, RefreshCw, Search, ShieldAlert, TriangleAlert } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -15,11 +15,13 @@ import { cn } from '@/lib/utils';
 
 import { critical, demo, labels, readReport, type Report, type Status, title } from './report';
 import { RunContext } from './sidebar';
+import { useSharedReports } from './use-shared-reports';
 
 const colors = { E: 'green', A: 'red', O: 'orange', NA: 'outline' } as const;
 const order = ['A','O','E','NA'] as const;
 const icons = { E: CheckCircle2, A: ShieldAlert, O: CircleDashed, NA: TriangleAlert };
 const examples = [demo(), demo(true)];
+const shared = ['http:', 'https:'].includes(location.protocol) && location.pathname === '/robotics/';
 
 function Dashboard({ report }: { report: Report }) {
     const [filter, setFilter] = useState<Status | ''>('');
@@ -100,6 +102,10 @@ function Dashboard({ report }: { report: Report }) {
             </TabsContent>
             <TabsContent value="details">
                 <Card className="grid gap-3 p-5 text-sm">
+                    {lauf.vorgaenger && <div className="grid gap-1 sm:grid-cols-[150px_1fr]">
+                        <span className="text-muted-foreground">Vorgängerlauf</span>
+                        <span className="wrap-anywhere">{lauf.vorgaenger}</span>
+                    </div>}
                     {(['hersteller','stand','konfiguration','stichtag','profil'] as const).map((k,i) =>
                         <div className="grid gap-1 sm:grid-cols-[150px_1fr]" key={k}>
                             <span className="text-muted-foreground">{['Hersteller','Softwarestand','Konfiguration','Stichtag','Prüfprofil'][i]}</span>
@@ -108,7 +114,7 @@ function Dashboard({ report }: { report: Report }) {
                 </Card>
             </TabsContent>
         </Tabs>
-        <p className="text-muted-foreground text-xs">Lokale Berichtssicht · Keine Betriebsfreigabe. Geöffnete Berichte werden beim Neuladen verworfen.</p>
+        <p className="text-muted-foreground text-xs">{shared ? 'Freigaben werden alle 30 Sekunden geprüft.' : 'Geöffnete Berichte werden beim Neuladen verworfen.'} Keine Betriebsfreigabe.</p>
         <Dialog open={!!finding} onOpenChange={open => { if (!open) setSelected(''); }}>
             {finding && <DialogContent>
                 <DialogHeader>
@@ -121,7 +127,35 @@ function Dashboard({ report }: { report: Report }) {
     </div>;
 }
 
+function SharedReports() {
+    const { reports, message, refresh, loading } = useSharedReports();
+    const [chosen, setChosen] = useState('');
+    const names = reports.map(r => r.lauf.id);
+    const active = Math.max(0, names.indexOf(chosen));
+    const current = reports[active];
+    return <RunContext.Provider value={{ names, active, shared: true, select: i => setChosen(names[i] ?? ''), clear: () => {} }}>
+        <MemoryRouter><Routes><Route element={<MainLayout />}><Route index element={<>
+            <AppHeader>
+                <AppHeaderContent><AppHeaderTitle icon={<LayoutDashboard className="size-4" />}>Freigegebene Berichte</AppHeaderTitle></AppHeaderContent>
+                <AppHeaderActions>
+                    <AppHeaderAction label="Neu laden" icon={<RefreshCw />} loading={loading} onClick={refresh} />
+                </AppHeaderActions>
+            </AppHeader>
+            {current ? <Dashboard key={current.lauf.id} report={current} /> :
+                <Card className="m-5 flex flex-col items-start gap-4 p-6">
+                    <Badge variant="blue">Nur Leserechte</Badge>
+                    <p role="status">{message}</p>
+                    {!loading && <Button variant="outline" onClick={refresh}>Erneut prüfen</Button>}
+                </Card>}
+        </>} /></Route></Routes></MemoryRouter>
+    </RunContext.Provider>;
+}
+
 export default function App() {
+    return shared ? <SharedReports /> : <LocalReports />;
+}
+
+function LocalReports() {
     const [runs,setRuns] = useState(examples);
     const [active,setActive] = useState(0);
     const [error,setError] = useState('');
