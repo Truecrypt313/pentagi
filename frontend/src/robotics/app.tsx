@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
 import { CaseChat } from './case-chat';
+import { LocalCase05a } from './matrix-panel';
 import { critical, demo, labels, readReport, type Report, type Status, title } from './report';
 import { Retest } from './retest';
 import { RunContext } from './sidebar';
@@ -129,7 +130,9 @@ function Dashboard({ report, previous, onAccessDenied }: { report: Report; previ
                     <DialogDescription>{labels[finding.status]} · {critical(selected) ? 'Sperrrelevanter Prüffall' : 'Regulärer Prüffall'}</DialogDescription>
                 </DialogHeader>
                 <p className="max-h-[18dvh] shrink-0 overflow-y-auto text-sm leading-6 wrap-anywhere">{finding.grund}</p>
-                <CaseChat key={selected} id={selected} report={report} onAccessDenied={onAccessDenied} />
+                {!shared && selected === '05a'
+                    ? <LocalCase05a report={report} demo={examples.includes(report)} />
+                    : <CaseChat key={selected} id={selected} report={report} onAccessDenied={onAccessDenied} />}
             </DialogContent>}
         </Dialog>
     </div>;

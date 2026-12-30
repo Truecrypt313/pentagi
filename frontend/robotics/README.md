@@ -63,6 +63,26 @@ Die Zuordnung folgt der Vorgänger-ID. Geprüft werden unter anderem Hersteller,
 
 Die Ansicht zählt Statuswechsel. Sie zeigt Änderungen der Anwendbarkeit gesondert an. „Alle Fälle anzeigen“ macht auch geänderte Begründungen bei unverändertem Status sichtbar. Der Fallname öffnet den Befund und die Hilfestellung des Nachtests. Die Ansicht berechnet keine Rangliste und übernimmt keine früheren Entscheidungen.
 
+## Lokale Belegprüfung für 05a
+
+Die Offline-Datei öffnen und im Fall **05a · Befehlsweg** den Reiter **Rollenmatrix** wählen. Über „Beispiel prüfen“ die synthetischen Daten des jeweiligen Beispiellaufs sichten. Die Beispiel-CSV lässt sich unter „CSV-Format und Laufbindung“ speichern. Für eigene Daten zuerst den ausgewerteten JSON-Bericht mit der eindeutigen Geräteliste unter `lauf.geraete` öffnen und dann im Dialog über „CSV öffnen“ die redigierte Matrix dieses Laufs auswählen. In der gemeinsamen Berichtssicht ist der Import deaktiviert.
+
+Die Datei verwendet das Austauschformat der lokalen Phase-2-Prüfung. Spaltenfolge und Schreibweise sind festgelegt.
+
+```csv
+lauf,stand,konfiguration,geraet,weg,rolle,schreiben
+DEMO-01,Teststand 1,K1,robot1,Steuerpfad,Beobachter,nein
+DEMO-01,Teststand 1,K1,robot1,Steuerpfad,Steuerung,ja
+```
+
+Dieser Auszug enthält nur ein Gerät. Für den vollständigen Beispiellauf fehlen zwei weitere. Die Browseransicht akzeptiert UTF-8 mit optionaler Byte Order Mark, maximal 2 MB, 10.000 Datenzeilen und 10.000 Geräte. Jede Zeile enthält sieben nicht leere Felder mit jeweils höchstens 500 UTF-16-Codeeinheiten. Felder mit Kommas in doppelte Anführungszeichen setzen und enthaltene Anführungszeichen verdoppeln. Zeilenumbrüche innerhalb eines Felds sind ausgeschlossen.
+
+- Lauf-ID, Softwarestand, Konfiguration und Geräte müssen zum Bericht passen. Unbekannte Werte und doppelte Rollen pro Gerät und Weg verwerfen die gesamte Eingabe.
+- Jeder Weg benötigt genau eine Zeile je Rolle. Ein „ja“ für Beobachter wird mit Zeilennummer markiert. Fehlende Rollen, eine Steuerung ohne Schreibrecht und Geräte ohne Eintrag erscheinen getrennt. Die Kopfzeile zählt als Zeile 1.
+- Das Ergebnis bezieht sich auf den Dateiinhalt. Ein vollständig ausgelassener Weg eines bereits erfassten Geräts kann unentdeckt bleiben. Die wirksamen Rechte, Gruppen, Weiterleitungen und der Bezug zum realen Lauf müssen fachlich geprüft werden.
+- „Prüfvorschläge speichern“ exportiert bei vorhandenen Hinweisen ein JSON-Array mit Lauf, Fall, Dokument-ID (SHA-256 der Originalbytes), Fundstelle, Beobachtung und offener Frage. Vor einer Weitergabe die enthaltenen Geräte- und Wegbezeichnungen prüfen. Die Dokument-ID dient dem Dateiabgleich. Der Export enthält keine Statusentscheidungen.
+- Die Sichtung bleibt beim Wechsel zwischen Chat und Rollenmatrix im Dialog erhalten. Leeren, Schließen oder eine neue Prüfung entfernt das vorherige Ergebnis aus der Ansicht. Bereits heruntergeladene Dateien bleiben erhalten. Die Matrix geht weder an ein Sprachmodell noch an den Lesedienst.
+
 ## Lokaler Funktionstest
 
 Im Verzeichnis frontend mit Node 24 `node robotics/check.mjs` ausführen. Die durch den Build erzeugte Einzeldatei funktioniert separat mit `node Robotics-Check.mjs`. Es sind keine zusätzlichen Pakete oder Administratorrechte für die Einzeldatei erforderlich.
